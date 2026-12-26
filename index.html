@@ -111,6 +111,19 @@
   .staple-check.on { background: var(--accent); border-color: var(--accent); }
   .staple-check.on::after { content: '✓'; color: white; font-size: 11px; }
   .modal-note { font-family: sans-serif; font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+  /* Simple list tabs (Meals, Daily Tasks, Projects, Notes) */
+  .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .list-title { font-size: 22px; font-weight: 700; }
+  .list-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .add-entry-form { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .add-entry-date { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font-size: 14px; font-family: sans-serif; outline: none; min-width: 0; }
+  .add-entry-date:focus { border-color: var(--accent); }
+  .entry-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .entry-date { font-family: sans-serif; font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .entry-date.today { color: var(--accent); font-weight: 600; }
+  .entry-date.overdue { color: #c0392b; font-weight: 600; }
+  .list-empty { padding: 32px 20px; text-align: center; font-family: sans-serif; color: var(--text3); font-size: 14px; }
+
   .staples-group-header { padding: 6px 14px 4px; font-family: sans-serif; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; background: var(--surface2); border-bottom: 1px solid var(--border); }
 </style>
 </head>
@@ -131,34 +144,51 @@ const DEFAULT_SECTIONS = [
   { id: 's6', name: 'Snacks',  emoji: '🍿', open: false },
 ];
 const DEFAULT_STAPLES = [
-  { id: 'st1',  name: 'Bananas',        sectionId: 's2' },
-  { id: 'st2',  name: 'Strawberries',   sectionId: 's2' },
-  { id: 'st3',  name: 'Blueberries',    sectionId: 's2' },
-  { id: 'st4',  name: 'Kale',           sectionId: 's2' },
-  { id: 'st5',  name: 'Peppers',        sectionId: 's2' },
-  { id: 'st6',  name: 'Bread',          sectionId: 's1' },
-  { id: 'st7',  name: 'Bagels',         sectionId: 's1' },
-  { id: 'st8',  name: 'Protein Shakes', sectionId: 's1' },
-  { id: 'st9',  name: 'Beer',           sectionId: 's1' },
-  { id: 'st10', name: 'Wine',           sectionId: 's1' },
-  { id: 'st11', name: 'Juice Boxes',    sectionId: 's1' },
-  { id: 'st12', name: 'Chicken',        sectionId: 's4' },
-  { id: 'st13', name: 'Ground Beef',    sectionId: 's4' },
-  { id: 'st14', name: 'Pork Loin',      sectionId: 's4' },
-  { id: 'st15', name: 'Dino Nuggets',   sectionId: 's5' },
-  { id: 'st16', name: 'Waffles',        sectionId: 's5' },
-  { id: 'st17', name: 'Bel Vitas',      sectionId: 's6' },
-  { id: 'st18', name: 'Popcorn',        sectionId: 's6' },
+  { id: 'st1',  name: 'Bread',           sectionId: 's1' },
+  { id: 'st2',  name: 'Bagels',          sectionId: 's1' },
+  { id: 'st3',  name: 'Protein Shakes',  sectionId: 's1' },
+  { id: 'st4',  name: 'Beer',            sectionId: 's1' },
+  { id: 'st5',  name: 'Wine',            sectionId: 's1' },
+  { id: 'st6',  name: 'Juice Boxes',     sectionId: 's1' },
+  { id: 'st7',  name: 'Kale',            sectionId: 's2' },
+  { id: 'st8',  name: 'Peppers',         sectionId: 's2' },
+  { id: 'st9',  name: 'Eggs',            sectionId: 's3' },
+  { id: 'st10', name: 'Egg whites',      sectionId: 's3' },
+  { id: 'st11', name: 'Milk',            sectionId: 's3' },
+  { id: 'st12', name: 'Half and half',   sectionId: 's3' },
+  { id: 'st13', name: 'Mom yogurt',      sectionId: 's3' },
+  { id: 'st14', name: 'Girls yogurt',    sectionId: 's3' },
+  { id: 'st15', name: 'Moo tubes',       sectionId: 's3' },
+  { id: 'st16', name: 'Yogurt treats',   sectionId: 's3' },
+  { id: 'st17', name: 'Tofu',            sectionId: 's3' },
+  { id: 'st18', name: 'Dino Nuggets',    sectionId: 's5' },
+  { id: 'st19', name: 'Waffles',         sectionId: 's5' },
+  { id: 'st20', name: 'Shelled edamame', sectionId: 's5' },
+  { id: 'st21', name: 'Apples',          sectionId: 's5' },
+  { id: 'st22', name: 'Grapes',          sectionId: 's5' },
+  { id: 'st23', name: 'Popcorn',         sectionId: 's6' },
+  { id: 'st24', name: 'Yogurt bites',    sectionId: 's6' },
 ];
 const SECTION_EMOJIS = ['🛒','🥦','🧀','🥩','❄️','🍿','🥐','🥛','🍎','🧴','🍷','☕','🧹','💊','🐾'];
 const TABS = [
   { id: 'grocery',  label: '🛒 Groceries' },
   { id: 'meals',    label: '🍽️ Meals' },
-  { id: 'tasks',    label: '✅ Tasks' },
+  { id: 'tasks',    label: '✅ Daily Tasks' },
+  { id: 'projects', label: '🛠️ Projects' },
   { id: 'calendar', label: '📅 Calendar' },
   { id: 'notes',    label: '📝 Notes' },
   { id: 'staples',  label: '📋 Staples', hidden: true },
 ];
+// Tabs that share the simple ListTab. Each key is also the field name in the saved data.
+// dateMode: 'due' shows due/overdue, 'plan' shows a planned day, null hides the date picker.
+const LIST_TABS = {
+  meals:    { title: '🍽️ Meals',       placeholder: 'Add a meal…',    empty: 'No meals planned — add one above.', dateMode: 'plan', checkable: true,  countLabel: 'planned' },
+  tasks:    { title: '✅ Daily Tasks', placeholder: 'Add a task…',    empty: 'Nothing to do — add a task above.', dateMode: 'due',  checkable: true,  countLabel: 'to do' },
+  projects: { title: '🛠️ Projects',    placeholder: 'Add a project…', empty: 'No projects yet — add one above.',  dateMode: 'due',  checkable: true,  countLabel: 'active' },
+  notes:    { title: '📝 Notes',       placeholder: 'Write a note…',  empty: 'No notes yet — add one above.',     dateMode: null,   checkable: false, countLabel: 'notes' },
+};
+const LIST_KEYS = Object.keys(LIST_TABS);
+function pickLists(d) { return Object.fromEntries(LIST_KEYS.map(k => [k, (d && d[k]) || []])); }
 
 // Replace these values with your Supabase project info to enable live syncing across devices.
 const SUPABASE_URL = 'https://qfmvukwjjjeiblafuskm.supabase.co';
@@ -263,6 +293,7 @@ function App() {
   const [sections, setSections] = useState(DEFAULT_SECTIONS);
   const [items, setItems] = useState({});
   const [staples, setStaples] = useState(DEFAULT_STAPLES);
+  const [lists, setLists] = useState(() => pickLists(null));
   const [showAddSection, setShowAddSection] = useState(false);
   const [showAddStaples, setShowAddStaples] = useState(false);
   const [showClearAll, setShowClearAll] = useState(false);
@@ -276,12 +307,12 @@ function App() {
 
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
 
-  const saveData = useCallback(async (secs, its, stps) => {
+  const saveData = useCallback(async (secs, its, stps, lsts) => {
     isSaving.current = true;
     setSyncStatus('saving');
     const ts = Date.now();
     lastSaveTs.current = ts;
-    const payload = { sections: secs, items: its, staples: stps, ts };
+    const payload = { sections: secs, items: its, staples: stps, ...lsts, ts };
 
     if (useSupabase) {
       console.log('Saving to Supabase...', payload);
@@ -321,6 +352,7 @@ function App() {
     setSections(d.sections || DEFAULT_SECTIONS);
     setItems(d.items || {});
     setStaples(d.staples || DEFAULT_STAPLES);
+    setLists(pickLists(d));
     lastSaveTs.current = d.ts;
     setSyncTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     setSyncStatus('live');
@@ -336,10 +368,11 @@ function App() {
     return () => clearInterval(syncInterval.current);
   }, [loadData]);
 
-  function update(s, i, stps) {
+  function update(s, i, stps, lsts) {
     const st = stps !== undefined ? stps : staples;
-    setSections(s); setItems(i); setStaples(st);
-    saveData(s, i, st);
+    const ls = lsts !== undefined ? lsts : lists;
+    setSections(s); setItems(i); setStaples(st); setLists(ls);
+    saveData(s, i, st, ls);
   }
 
   function toggleSection(id) { update(sections.map(s => s.id===id ? {...s,open:!s.open} : s), items); }
@@ -364,6 +397,13 @@ function App() {
   function deleteStaple(id) {
     update(sections, items, staples.filter(s => s.id !== id));
   }
+
+  // Simple list tabs (meals, tasks, projects, notes)
+  function updateList(key, entries) { update(sections, items, staples, { ...lists, [key]: entries }); }
+  function addEntry(key, text, date) { if (!text.trim()) return; updateList(key, [...lists[key], { id: genId(), text: text.trim(), due: date || null, checked: false }]); }
+  function toggleEntry(key, id) { updateList(key, lists[key].map(t => t.id===id ? {...t,checked:!t.checked} : t)); }
+  function deleteEntry(key, id) { updateList(key, lists[key].filter(t => t.id!==id)); }
+  function clearDoneEntries(key) { updateList(key, lists[key].filter(t => !t.checked)); }
 
   // Add staples to grocery list — only staples whose item doesn't already exist (unchecked) in that section
   function addStaplesToList(selectedIds) {
@@ -416,6 +456,12 @@ function App() {
               sections, staples,
               onAddStaple:addStaple, onDeleteStaple:deleteStaple,
               onBack:()=>setTab('grocery'),
+            })
+        : LIST_TABS[tab]
+          ? React.createElement(ListTab, {
+              key:tab, config:LIST_TABS[tab], entries:lists[tab],
+              onAdd:(text,date)=>addEntry(tab,text,date), onToggle:id=>toggleEntry(tab,id),
+              onDelete:id=>deleteEntry(tab,id), onClearDone:()=>clearDoneEntries(tab),
             })
           : React.createElement('div', { className:'coming-soon' },
               React.createElement('div', { className:'coming-soon-icon' }, TABS.find(t=>t.id===tab)?.label.split(' ')[0]),
@@ -621,6 +667,86 @@ function StaplesTab({ sections, staples, onAddStaple, onDeleteStaple, onBack }) 
         )
       ),
       React.createElement('button', { style:S.btnPrimary, onClick:submit }, 'Add')
+    )
+  );
+}
+
+// Due dates are stored as local 'YYYY-MM-DD' strings (what <input type="date"> produces)
+function localDateStr(d) { return d.toLocaleDateString('en-CA'); }
+function describeDate(date, mode) {
+  if (!date) return null;
+  const now = new Date();
+  const today = localDateStr(now);
+  const tomorrow = localDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const [y, m, d] = date.split('-').map(Number);
+  const pretty = new Date(y, m - 1, d).toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' });
+  if (mode === 'plan') {
+    if (date === today) return { label: 'Today', cls: 'today' };
+    if (date === tomorrow) return { label: 'Tomorrow', cls: '' };
+    return { label: pretty, cls: '' };
+  }
+  if (date < today) return { label: `Overdue · ${pretty}`, cls: 'overdue' };
+  if (date === today) return { label: 'Due today', cls: 'today' };
+  if (date === tomorrow) return { label: 'Due tomorrow', cls: '' };
+  return { label: `Due ${pretty}`, cls: '' };
+}
+
+function ListTab({ config, entries, onAdd, onToggle, onDelete, onClearDone }) {
+  const [text, setText] = useState('');
+  const [date, setDate] = useState('');
+  const inputRef = useRef(null);
+
+  function submit() {
+    if (!text.trim()) return;
+    onAdd(text, date);
+    setText(''); setDate('');
+    setTimeout(() => inputRef.current && inputRef.current.focus(), 0);
+  }
+
+  // Dated entries first (soonest first), then undated in the order they were added
+  const open = entries.filter(t => !t.checked).sort((a, b) => {
+    if (a.due && b.due) return a.due < b.due ? -1 : a.due > b.due ? 1 : 0;
+    if (a.due) return -1;
+    if (b.due) return 1;
+    return 0;
+  });
+  const done = entries.filter(t => t.checked);
+
+  function row(t) {
+    const info = !t.checked && describeDate(t.due, config.dateMode);
+    return React.createElement('div', { key:t.id, className:'item-row' },
+      config.checkable && React.createElement('div', { className:`item-checkbox${t.checked?' checked':''}`, onClick:()=>onToggle(t.id) }),
+      React.createElement('div', { className:'entry-main' },
+        React.createElement('div', { className:`item-text${t.checked?' checked':''}` }, t.text),
+        info && React.createElement('div', { className:`entry-date ${info.cls}` }, info.label)
+      ),
+      React.createElement('button', { style:S.btnItemDel, onClick:()=>onDelete(t.id) }, '×')
+    );
+  }
+
+  return React.createElement('div', null,
+    React.createElement('div', { className:'list-header' },
+      React.createElement('div', { className:'list-title' }, config.title),
+      React.createElement('div', { style:{fontFamily:'sans-serif',fontSize:12,color:'var(--text3)'} },
+        `${open.length} ${config.countLabel}`
+      )
+    ),
+    React.createElement('div', { className:'list-card' },
+      React.createElement('div', { className:'add-entry-form' },
+        React.createElement('input', { ref:inputRef, className:'add-item-input', placeholder:config.placeholder, value:text, onChange:e=>setText(e.target.value), onKeyDown:e=>e.key==='Enter'&&submit() }),
+        config.dateMode && React.createElement('input', { className:'add-entry-date', type:'date', value:date, onChange:e=>setDate(e.target.value), 'aria-label':'Date (optional)' }),
+        React.createElement('button', { style:S.btnAddItem, onClick:submit }, 'Add')
+      ),
+      open.length === 0 && done.length === 0
+        ? React.createElement('div', { className:'list-empty' }, config.empty)
+        : React.createElement('div', { style:{padding:'6px 0'} },
+            open.map(row),
+            done.length > 0 && React.createElement('div', { className:'checked-divider' },
+              React.createElement('span', null, `Done (${done.length})`),
+              React.createElement('button', { style:S.btnClear, onClick:onClearDone }, 'Clear all')
+            ),
+            done.map(row)
+          )
     )
   );
 }
